@@ -1193,6 +1193,7 @@ function randomId(){
   return Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('');
 }
 let nextPhoto=null, checking=false, retryTimer, visibleRecord, draftId;
+let checkOnReturn=false;
 let galleryVersion=0;
 function enterEditor(){
   clearTimeout(retryTimer);
@@ -1401,8 +1402,12 @@ async function markDone(item){
   message(successMessage);
 }
 
-async function checkFrame(manual){
-  if(locked||checking||document.hidden||!nextPhoto||!$('editor').hidden) return;
+async function checkFrame(manual,attempt=0){
+  if(locked||document.hidden||!nextPhoto||!$('editor').hidden) return;
+  if(checking){
+    checkOnReturn=true;
+    return;
+  }
   checking=true;
   const item=nextPhoto;
   const photo=visibleRecord;
@@ -1419,6 +1424,13 @@ async function checkFrame(manual){
     if(nextPhoto!==item||!$('editor').hidden||document.hidden||locked) return;
     connected(!!status && (!paired||paired===status.deviceId));
     if(!status) {
+      // Wi-Fi can become usable a few seconds after the app resumes.
+      // Retry only discovery, never a POST whose outcome is unknown.
+      if(paired && attempt<2){
+        $('queueHint').textContent='Attendo il Wi-Fi Incho…';
+        retryTimer=setTimeout(()=>checkFrame(false,attempt+1),attempt===0?1500:3500);
+        return;
+      }
       $('queueHint').textContent='Scegli il Wi-Fi Incho e riprova. Se il browser blocca l’invio, usa Salva file.';
       return;
     }
@@ -1458,7 +1470,7 @@ async function checkFrame(manual){
     const sending={...item,phase:'uncertain'};
     await updateLibrary(state=>state.put(sending,'next'),item);
     nextPhoto=sending;
-    showQueue();
+    $('queueTitle').textContent='Invio alla cornice';
     $('queueHint').textContent='Trasferimento in corso…';
     message('Invio in corso…',false,true);
     const reply=await sendFrame({...photo,job:item.job},status.deviceId);
@@ -1477,6 +1489,11 @@ async function checkFrame(manual){
   finally {
     checking=false;
     if(sendingNow) lock(false);
+    if(checkOnReturn && !sendingNow && nextPhoto!==item) {
+      clearTimeout(retryTimer);
+      retryTimer=setTimeout(()=>checkFrame(false),0);
+    }
+    checkOnReturn=false;
   }
 }
 
@@ -1496,6 +1513,7 @@ $('unqueue').onclick=async()=>{
 $('resume').onclick=$('draft').onclick=()=>resumeDraft().catch(storageFailure);
 $('home').onclick=()=>{
   if(savedView) finishCrop(true);
+  if(working) saveDraft();
   showLibrary().catch(storageFailure);
 };
 $('steps').innerHTML='<li>Con Internet, aggiungi Incho alla schermata Home e aprila dall’icona. Attendi “Disponibile offline”.</li>'+
@@ -1513,8 +1531,12 @@ async function onReturn(){
     await checkFrame(false);
   } catch(error){storageFailure(error)}
 }
-document.addEventListener('visibilitychange',onReturn);
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden && working) saveDraft();
+  else onReturn();
+});
 window.addEventListener('online',()=>checkFrame(false));
+navigator.connection?.addEventListener('change',()=>checkFrame(false));
 onReturn();
 
 async function installOffline(){
