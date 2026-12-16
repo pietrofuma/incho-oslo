@@ -1,0 +1,1532 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6f4ee">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Incho">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Incho</title>
+<style>*{box-sizing:border-box}
+:root{--ink:#172e2b;--red:#bd3921;--muted:#586963;--line:#d5d8ce;--base:#f6f4ee;--green:#17665b}
+[hidden]{display:none!important}
+body{margin:auto;padding:env(safe-area-inset-top) 5vw env(safe-area-inset-bottom);max-width:1370px;background:var(--base);color:var(--ink);font:16px/1.45 "Avenir Next","Segoe UI",sans-serif}
+button,input{font:inherit;color:inherit;accent-color:var(--green)}
+button,summary{cursor:pointer;touch-action:manipulation;font-size:14px;font-weight:600;min-height:44px}
+button{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;background:none;padding:0 10px;border-radius:8px}
+button:active{transform:translateY(1px)}
+button:disabled{opacity:.5;cursor:default}
+button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+h1,h2,.brand{font-family:Georgia,"Times New Roman",serif;font-weight:normal;margin:0;letter-spacing:-.05em}
+.line,header,footer,.brand,.legend label,#inspect{display:flex;align-items:center;justify-content:space-between}
+header{height:82px;border-bottom:1px solid var(--line)}
+.brand{font-size:37px;letter-spacing:-.065em;gap:10px}
+small,.note,footer{font-size:13px;color:var(--muted)}
+#connection:before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;background:#d39726}
+#connection.online:before{background:#318258}
+#welcome,#editor{display:grid;grid-template-columns:minmax(0,1.48fr) minmax(335px,1fr);gap:5vw}
+#welcome{align-items:center;min-height:min(75vh,810px);padding:62px 0}
+.print{padding:3% 3% 8%;background:#fffef9;transform:rotate(-3deg);box-shadow:0 20px 30px -15px #26211240,0 1px 5px #3130211c}
+.print svg,canvas{display:block;width:100%;height:auto}
+.eyebrow{font:bold 12px/1.6 "Courier New",monospace;text-transform:uppercase;letter-spacing:.14em;color:var(--red)}
+h1{font-size:clamp(62px,6.6vw,98px);line-height:.96}
+em{color:var(--red)}
+.intro{max-width:360px}
+.intro>p:not(.eyebrow){font-size:18px;color:var(--muted);max-width:32ch;margin:22px 0 28px}
+.primary,.dark{background:var(--ink);color:white;min-height:44px;padding:0 16px}
+.primary{width:100%;min-height:54px;font-size:16px;gap:10px;border-radius:12px}
+.primary:hover,.dark:hover{background:#22574b}
+.link,footer button{padding:0;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#87938d}
+.intro .link{display:flex;margin:6px auto 0;color:var(--muted)}
+footer{border-top:1px solid var(--line);margin:24px 0 8px;padding:10px 0}
+footer button{font-size:inherit}
+#editor{padding-top:24px;align-items:start;gap:4vw}
+.work{position:sticky;top:8px}
+.stage{background:var(--base);z-index:2;padding-bottom:4px}
+#toolbar{margin:0 -8px 8px}
+#rotate{width:44px}
+#picture{position:relative;overflow:hidden;background:white;box-shadow:0 1px 6px #0001;touch-action:pan-y pinch-zoom}
+#picture.editing{touch-action:none;cursor:move}
+#original,#divider,#split,#target{position:absolute;top:0;left:0}
+#divider{height:100%;width:2px;background:white;box-shadow:0 0 3px #0006;pointer-events:none}
+#divider span{position:absolute;top:50%;transform:translate(-50%,-50%);background:white;line-height:32px;width:32px;text-align:center;border-radius:50%;font-weight:bold;box-shadow:0 1px 6px #0003}
+#split{width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize}
+#target{border:2px solid white;box-shadow:0 0 0 1px var(--ink);width:4%;height:6%;pointer-events:none}
+.segments{display:flex;padding:3px;border-radius:11px;background:#e6e8df;margin:12px 0 6px}
+.segments button{flex:1;padding:0 3px;min-height:38px;font-size:14px}
+.segments button[aria-pressed=true]{background:#fffefa;box-shadow:0 1px 4px #0002}
+.note{margin:5px 0 12px}
+#ditherControls{padding-top:4px;font-size:14px}
+#methods{margin:6px 0}
+#methods button{min-height:44px}
+#methodHint{min-height:2.9em}
+#caption{text-align:center}
+#tabs{border-bottom:1px solid var(--line);gap:18px;justify-content:start}
+#tabs button{padding:0;border-bottom:3px solid transparent;border-radius:0;color:var(--muted);font-size:16px}
+#tabs [aria-pressed=true]{border-color:var(--red);color:var(--ink)}
+h2{font-size:28px;line-height:1.2}
+.heading{margin:13px 0 0;min-height:44px}
+#profiles{margin:4px 0 12px}
+#profiles [aria-pressed=true]{color:white;background:var(--green)}
+.slider{display:grid;grid-template-columns:104px 1fr 40px;align-items:center;gap:6px;font-size:14px;font-weight:500;min-height:46px}
+.slider output{text-align:right;font:14px "Courier New",monospace}
+#variable{font:inherit;color:var(--ink);background:transparent;border:0;border-bottom:1px solid var(--line);height:40px;padding:0}
+#distance{display:flex;align-items:center;gap:6px;min-height:44px;font-size:14px}
+#distance input{width:18px;height:18px;margin:0}
+input[type=range]{width:100%;min-width:0;margin:0;height:38px;cursor:pointer}
+#bands .slider:before{content:'';width:10px;height:10px;border-radius:100%;background:var(--tint)}
+#bands .slider{grid-template-columns:10px 88px 1fr 40px}
+details,#reference{border-top:1px solid var(--line);margin-top:9px}
+summary{line-height:48px}
+#reference{padding:12px 0 4px}
+#reference button{border:1px solid #acb7ac;padding:0 9px}
+#comparison{margin-top:10px}
+#wait{display:block;text-align:center;margin-top:8px}
+#message{position:fixed;bottom:max(15px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:4;width:min(92vw,490px);background:var(--ink);color:white;padding:16px 18px;box-shadow:0 4px 18px #0003;border-radius:12px;white-space:pre-line;font-size:15px}
+#message.error{background:#922d1c}
+#message button{float:right;color:white;margin:-6px -6px 0 8px;font-size:23px}
+dialog{background:var(--base);border:0;color:inherit;max-width:min(440px,93vw);padding:25px;border-radius:16px}
+dialog::backdrop{background:#14252280}
+ol{padding-left:20px}
+li{margin:10px 0}
+.legend{justify-content:start;gap:20px}
+.legend label{min-height:42px;font-size:14px;cursor:pointer;gap:6px}
+.legend input{width:17px;height:17px;margin:0;accent-color:#204b82}
+#showPaper{accent-color:var(--red)}
+#plot{background:#fffefa;border:1px solid var(--line);border-radius:8px;margin-bottom:12px}
+#score{font-variant-numeric:tabular-nums}
+#inspect{justify-content:start;gap:18px;font-size:14px;margin:8px 0}
+#lens{width:112px;image-rendering:pixelated}
+#local{white-space:pre-line;line-height:1.8}
+#inks{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 5px;margin:14px 0;font-size:13px}
+#inks i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:5px;border:1px solid #0002;vertical-align:-1px}
+#inks b{display:block;padding-left:17px;font-variant-numeric:tabular-nums}
+@media(max-width:780px){
+ body{max-width:570px;padding-left:4.5vw;padding-right:4.5vw}
+ header{height:62px}.brand{font-size:32px}.brand svg{width:29px}
+ #welcome,#editor{display:block;padding:0}
+ .print{width:84%;max-width:342px;margin:38px auto 29px}
+ .intro{text-align:center;margin:auto}
+ h1{font-size:clamp(35px,10.5vw,54px);letter-spacing:-.055em}
+ h1 br{display:none}
+ .eyebrow{margin-bottom:10px}
+ .intro>p:not(.eyebrow){font-size:16px;margin:15px auto 20px}
+ .work{display:contents}
+ .stage{position:sticky;top:0;padding-top:1px;box-shadow:0 8px 10px -12px #25362770}
+ #toolbar{margin-bottom:1px}
+ #caption{font-size:12px;margin:4px 0 6px}
+ #views{margin:9px 0 2px}
+ .heading{margin-top:7px}
+ #tabs{justify-content:space-evenly}
+ #tabs button{flex:1}
+ .slider{min-height:44px}
+ #delivery{position:sticky;bottom:0;padding:8px 0 max(2px,env(safe-area-inset-bottom));background:var(--base);z-index:1}
+ #delivery .primary{min-height:48px}
+ .testing #delivery{position:static}
+ #wait:empty{margin:0}
+}
+@media(max-height:730px) and (max-width:780px){
+ .print{width:70%;margin:24px auto}
+ #caption{display:none}
+ .stage{top:-46px}
+}
+@media(max-height:620px){.stage,.work,#delivery{position:static}}
+.nav{display:flex;align-items:center;gap:6px}
+.nav button,#keep,a{color:var(--green)}
+#keep{display:flex;margin:auto}
+#offline{text-align:center}
+#outbox{display:grid;grid-template-columns:minmax(0,1.48fr) minmax(335px,1fr);align-items:center;gap:5vw;padding:60px 0}
+#outbox h2{font-size:clamp(36px,4vw,60px);line-height:1.04}
+#outbox .link{margin:0}
+#outbox details{font-size:14px}
+#outbox img,#photos img{display:block;width:100%;aspect-ratio:3/2;object-fit:contain;background:white}
+#collection{border-top:1px solid var(--line);padding:24px 0}
+#photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:26px;margin-top:20px}
+#photos article{min-width:0}
+#photos img{border:6px solid #fffef9;box-shadow:0 2px 6px #0001}
+#photos small{display:block;margin-top:10px}
+#photos .line{flex-wrap:wrap}
+#photos button{padding:0 7px}
+#photos .remove{color:var(--red)}
+#photos .next{color:var(--green);padding-left:0}
+@media(max-width:780px){
+ #outbox{display:block;padding:0 0 16px}
+ #outbox .intro>p:not(.eyebrow){margin:12px auto 16px}
+ #outbox .print{max-width:320px}
+ #collection h2{font-size:26px}
+ .nav{gap:0}
+ .nav small{max-width:117px;text-align:right}
+}</style>
+</head>
+<body>
+<header>
+  <div class="brand"><svg width="35" height="32" viewBox="0 0 35 32" aria-hidden="true"><path fill="#edb239" d="M1 2h11v28H1z"/><path fill="#db472d" d="M12 2h11v28H12z"/><path fill="#325580" d="M23 2h11v28H23z"/><path fill="#143a33" d="M1 30 13 14l8 9 6-7 7 9v5z"/></svg>Incho</div>
+  <div class="nav"><button id="home" hidden>Home</button><small id="connection" role="status">Connessione…</small></div>
+</header>
+<main>
+<section id="outbox" hidden>
+  <div class="print"><img id="queuedImage" alt="Prossima foto per la cornice"></div>
+  <div class="intro">
+    <p class="eyebrow">Prossima foto</p>
+    <h2 id="queueTitle">Pronta per la cornice</h2>
+    <p id="queueHint" role="status"></p>
+    <button class="primary" id="connect">Connetti e invia</button>
+    <div class="line"><button class="link" id="editNext">Modifica</button><button class="link" id="unqueue">Togli dalla coda</button><button class="link" id="export">Salva file</button></div>
+    <details><summary>Se l’invio diretto non funziona</summary>
+      <p>Salva il file sul telefono. Collegati al Wi-Fi Incho, apri <a href="http://192.168.4.1/" target="_blank" rel="noreferrer">192.168.4.1</a> e scegli <b>Importa foto pronta</b>. Dopo la conferma togli la foto dalla coda.</p>
+      <button id="share" class="dark" hidden>Condividi file</button>
+    </details>
+  </div>
+</section>
+<section id="welcome">
+  <div class="print"><svg viewBox="0 0 600 400" xmlns="http://www.w3.org/2000/svg" aria-label="Case rosse sul fiordo" role="img">
+<defs>
+ <pattern id="dots" width="4" height="4" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".86" fill="#213534" opacity=".23"/><circle cx="3" cy="3" r=".75" fill="#fff6d8" opacity=".45"/></pattern>
+ <path id="pine" d="M0 0-5 24-2 23-10 42-5 40-14 58-2 56-2 67H2V56L14 58 6 40 10 42 3 23 6 24Z"/>
+ <g id="house"><path fill="#faeac7" d="M0 0 24-26 72-26 95-1V39H0Z"/><path fill="#a93822" d="M0 0 24-23 47 0V39H0Z"/><path fill="#d84b2a" d="M47 0H95V39H47Z"/><path fill="#192f35" d="M-5 2 24-29H74L101 2H46L24-21 2 2ZM14 38V12H33V38ZM57 12H67V24H57ZM77 12H87V24H77Z"/><path stroke="#fff4cc" stroke-width="3" fill="none" d="M14 39V12H33V39M57 12H67V24H57ZM77 12H87V24H77Z"/></g>
+</defs>
+<path fill="#f7e9c9" d="M0 0H600V400H0Z"/>
+<circle cx="399" cy="108" r="67" fill="#e34d26"/>
+<path fill="#96aeb7" d="M0 166 75 110 107 126 186 78 229 108 259 94 339 144 412 121 455 134 540 82 600 118V245H0Z"/>
+<path fill="#fff6da" d="m99 132 87-54 43 30 30-14 54 34-51-20-26 13-27-3-24-20-27 21 5-12ZM465 128l75-46 60 36-54-16-21 16 6-14Z"/>
+<path fill="#456685" d="M0 110 74 132 111 164 152 142 267 187 319 177 356 185 431 160 476 169 562 140 600 146V244H0Z"/>
+<path fill="#234941" d="M0 135 77 176 156 190 227 215 303 228H0ZM600 130 549 166 480 185 456 201 377 220 304 228H600Z"/>
+<path fill="#6194a6" d="M0 227H600V400H0Z"/>
+<path fill="#f7e9c9" d="M142 227H547L369 231 399 234 269 236 300 239 150 243 209 247 119 249 141 255 0 258V231ZM188 270l143-4-86 7ZM212 285l109-5-45 6ZM44 313l115-5-36 6ZM91 334l221-4-54 6ZM62 361l108-6-44 7Z"/>
+<path fill="#274960" d="M600 275 326 296 445 303 371 312 573 322 351 352 457 354 221 389 550 378 369 400H600ZM0 276l162-9-67 13 14 4-109 4ZM0 339l118 6L0 357Z"/>
+<g fill="#183933">
+ <use href="#pine" transform="translate(560 49) scale(3.1)"/><use href="#pine" transform="translate(597 86) scale(2.6)"/><use href="#pine" transform="translate(512 106) scale(2.1)"/><use href="#pine" transform="translate(482 141) scale(1.7)"/>
+ <use href="#pine" transform="translate(18 136) scale(1.5)"/><use href="#pine" transform="translate(47 154) scale(1.2)"/><use href="#pine" transform="translate(74 174) scale(.9)"/>
+</g>
+<use href="#house" transform="translate(348 223) scale(.74)"/><use href="#house" transform="translate(423 201) scale(1.4)"/>
+<path fill="#162e32" d="M600 234 488 250 314 253 330 263H600ZM341 261h9v16h-9ZM409 261h10v13h-10ZM492 261h10v17h-10Z"/>
+<path fill="#cd4b2e" d="M455 267h104l-71 5ZM398 282l170-7-55 9ZM470 292l95-4-71 10ZM507 309l75-8-28 9Z"/>
+<path stroke="#183134" stroke-width="4" fill="none" d="M80 70q12-4 22 7 6-16 21-16M141 49q9-2 17 6 5-12 16-11M200 141q9-1 16 6 4-10 16-10"/>
+<path fill="#fcf1d8" d="m180 197-1 64h-37Zm5 12 23 51h-23Z"/><path fill="#182f35" d="M133 265h83l-12 12h-58Z"/>
+<path fill="url(#dots)" d="M0 0H600V400H0Z"/>
+</svg></div>
+  <div class="intro">
+    <p class="eyebrow">Spectra 6 &nbsp; / &nbsp; 4″</p>
+    <h1>Una foto <br>per <em>Oslo.</em></h1>
+    <p>Scegli una foto, guarda come sarà sulla carta e inviala alla cornice.</p>
+    <button class="primary pick"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m5 20 9-9 7 7"/></svg>Scegli una foto</button>
+    <button class="link" id="resume" hidden>Riprendi la bozza</button>
+    <button class="link" id="import">Importa foto pronta</button>
+    <button class="link" id="sample">Apri il campione Waveshare</button>
+  </div>
+</section>
+<section id="collection" hidden>
+  <div class="line"><h2>Le tue foto</h2><button class="dark pick">Scegli una foto</button></div>
+  <button class="link" id="draft" hidden>Riprendi la bozza</button>
+  <div id="photos"></div>
+</section>
+<input type="file" id="packet" hidden>
+<input type="file" id="file" accept="image/*" hidden>
+<section id="editor" hidden>
+  <div class="work">
+    <div class="stage">
+      <div id="toolbar" class="line">
+        <button class="pick"><svg viewBox="0 0 24 24"><path d="M5 8h15l-4-4M19 16H4l4 4"/></svg>Cambia foto</button>
+        <div class="line" id="geometry"><button id="rotate" aria-label="Ruota di 90 gradi"><svg viewBox="0 0 24 24"><path d="M20 9a9 9 0 1 0 0 7M20 3v6h-6"/></svg></button><button id="crop"><svg viewBox="0 0 24 24"><path d="M6 2v16h16M2 6h16v16"/></svg>Ritaglia</button></div>
+      </div>
+      <div id="picture">
+        <canvas id="output" width="600" height="400" aria-label="Simulazione della cornice"></canvas>
+        <canvas id="original" width="600" height="400" aria-label="Originale inquadrato"></canvas>
+        <div id="divider" hidden><span>‹ ›</span></div>
+        <input type="range" id="split" min="0" max="100" value="50" hidden aria-label="Porzione originale">
+        <i id="target" hidden></i>
+      </div>
+      <div class="segments" id="views">
+        <button data-view="source">Originale</button>
+        <button data-view="split">Confronta</button>
+        <button data-view="paper">Carta</button>
+      </div>
+      <p class="note" id="caption">Simulazione dai colori tipici del pannello. La luce può cambiare la resa.</p>
+    </div>
+    <div id="cropTools" hidden>
+      <p>Trascina la foto per inquadrarla.</p>
+      <label>Zoom <input id="zoom" type="range" min="100" max="400" value="100"></label>
+      <div class="line"><button id="cancel">Annulla</button><button id="whole">Foto intera</button><button id="apply" class="dark">Applica</button></div>
+    </div>
+  </div>
+  <div class="side" id="side">
+    <div id="photoTools">
+      <div id="tabs" class="line"><button data-tab="adjust">Regola</button><button data-tab="lab">Laboratorio</button></div>
+      <section id="adjust">
+        <div class="line heading"><h2>Resa</h2><button class="link" id="reset">Ripristina</button></div>
+        <div class="segments" id="profiles"><button data-style="natural">Naturale</button><button data-style="soft">Morbida</button><button data-style="bold">Decisa</button></div>
+        <div id="basic"></div>
+        <p class="note" id="grainHint">Prova 50 per attenuare i puntini nelle zone scure. Se restano visibili, scegli Ombre qui sotto.</p>
+        <div id="ditherControls">
+          <strong id="ditherLabel">Dithering</strong>
+          <div class="segments" id="methods" role="group" aria-labelledby="ditherLabel" aria-describedby="methodHint">
+            <button data-method="fs" aria-label="Floyd–Steinberg">Floyd</button>
+            <button data-method="jjn" aria-label="Jarvis–Judice–Ninke">JJN</button>
+            <button data-method="stucki">Stucki</button>
+            <button data-method="shadows">Ombre</button>
+          </div>
+          <p class="note" id="methodHint" aria-live="polite"></p>
+        </div>
+        <details><summary>Singoli colori</summary><p class="note">Regola l’intensità delle tinte della foto prima della conversione.</p><div id="bands"></div></details>
+      </section>
+      <section id="lab" hidden>
+        <div class="line heading"><h2>Mappa colore</h2><small>CIELAB</small></div>
+        <div class="line legend"><label><input id="showPhoto" type="checkbox" checked>Originale</label><label><input id="showPaper" type="checkbox" checked>Carta</label></div>
+        <canvas id="plot" width="720" height="510" aria-label="Distribuzione a* b* e istogramma di chiarezza L*"></canvas>
+        <div class="line"><strong id="score"></strong><small id="change"></small></div>
+        <div class="slider"><select id="variable" aria-label="Regolazione dal grafico"></select><input id="tune" aria-label="Regola e confronta" type="range"><output></output></div>
+        <p class="note">Al centro trovi i grigi. Più un punto si allontana, più il colore è intenso. Sotto vedi la distribuzione dal nero al bianco.</p>
+        <p class="note">Lo scarto ΔE è stimato su aree di 8 × 8 punti. Più basso indica colori più vicini alla foto, anche se potresti preferire un’altra resa.</p>
+        <div class="line heading"><h2>Dettaglio</h2><button class="link" id="clearPoint" hidden>Tutta la foto</button></div>
+        <div id="labDither"></div>
+        <label id="distance"><input type="checkbox" id="far"> Simula la vista da più lontano</label>
+        <div id="inspect" hidden><canvas id="lens" width="24" height="24"></canvas><div id="local"></div></div>
+        <p class="note" id="hint">Tocca la foto in vista Carta o Originale per ingrandire i punti e leggere la miscela locale.</p>
+        <div id="inks"></div>
+      </section>
+      <div id="reference">
+        <div class="line"><button id="save">Memorizza resa</button><button id="recall" hidden>Scambia A / B</button></div>
+        <p class="note" id="comparison">Puoi confrontare due regolazioni senza aggiornare la cornice.</p>
+      </div>
+    </div>
+    <p id="demo" hidden>Questa immagine è già pronta per il pannello. Per provare le regolazioni, scegli una foto.</p>
+    <div id="delivery">
+      <button id="send" class="primary" disabled>Invia alla cornice</button>
+      <button id="keep" class="link" hidden>Salva tra le foto</button>
+      <small id="wait"></small>
+    </div>
+  </div>
+</section>
+<p class="note" role="status" id="offline" hidden></p>
+<div id="message" role="status" hidden></div>
+</main>
+<footer><span>600 × 400 &nbsp; · &nbsp; 6 inchiostri</span><button id="help">Come funziona?</button></footer>
+<dialog id="guide">
+  <h2>La tua cornice</h2>
+  <ol id="steps"><li>Collega l’USB-C e scegli la rete Wi-Fi <b>Incho</b>. Rimani connesso anche senza Internet.</li><li>Apri <b>192.168.4.1</b>. In Safari puoi usare Condividi → Aggiungi alla schermata Home. Per riaprire l’app serve la cornice accesa.</li><li>Scegli una foto salvata sul telefono. In Confronta trascina il divisore. A sinistra trovi la foto, a destra la simulazione.</li><li>Invia e tieni aperta l’app durante i lampeggi. Stacca il cavo solo dopo la conferma.</li></ol>
+  <p>La foto viene elaborata qui. Solo i punti da mostrare vengono inviati via Wi-Fi alla cornice.</p>
+  <button class="dark" id="close">Ho capito</button>
+</dialog>
+<script type="text/plain" id="engine">const colors=[{"code":0,"typicalLab":[12,7,-11]},{"code":1,"typicalLab":[66.5,-4,0]},{"code":2,"typicalLab":[62,-11,65]},{"code":3,"typicalLab":[26.5,41,30]},{"code":5,"typicalLab":[34,3.5,-37]},{"code":6,"typicalLab":[35,-22,15]}];
+'use strict';
+// Compiled with the six ink records from docs/waveshare-27367.json.
+const W = 600, H = 400, N = W * H;
+const clamp = x => Math.min(1, Math.max(0, x));
+const codes = colors.map(c => c.code);
+const lookup = new Int8Array(16).fill(-1);
+codes.forEach((code, i) => lookup[code] = i);
+const linear = Array.from({length: 256}, (_, i) =>
+  i <= 10 ? i / 3294.6 : ((i / 255 + .055) / 1.055) ** 2.4);
+const gamma = Uint8ClampedArray.from({length: 4097}, (_, i) =>
+  255 * (i < 13 ? 12.92 * i / 4096 : 1.055 * (i / 4096) ** (1 / 2.4) - .055));
+
+// Assume D65/2°. Keep out-of-sRGB components until after optical mixing.
+function fromLab([l, a, b]) {
+  const inv = t => t > 6/29 ? t**3 : (t - 4/29) * 108/841;
+  const f = (l + 16) / 116;
+  const x = .95047 * inv(f + a/500), y = inv(f), z = 1.08883 * inv(f - b/200);
+  return [3.2404542*x - 1.5371385*y - .4985314*z,
+    -.969266*x + 1.8760108*y + .041556*z, .0556434*x - .2040259*y + 1.0572252*z];
+}
+function toLab(r, g, b) {
+  const f = t => t > (6/29)**3 ? Math.cbrt(t) : t*841/108 + 4/29;
+  const x = f((.4124564*r + .3575761*g + .1804375*b)/.95047);
+  const y = f(.2126729*r + .7151522*g + .072175*b);
+  const z = f((.0193339*r + .119192*g + .9503041*b)/1.08883);
+  return [116*y - 16, 500*(x-y), 200*(y-z)];
+}
+const raw = colors.map(c => fromLab(c.typicalLab));
+// Adapt to paper white, retaining the panel black and its slight tint.
+const paper = raw.map(ink => ink.map((v, k) => v / raw[1][k]));
+const relative = paper.map(ink => ink.map((v, k) => (v - paper[0][k]) / (1 - paper[0][k])));
+const luma = (r,g,b) => .2126*r + .7152*g + .0722*b;
+const Y = relative.map(c => luma(...c));
+
+// In the (R-G, B-G) plane, each hue lies between two adjacent inks.
+// Solve for their area fractions. The rest is paper white and black.
+const wedges = [3,2,5,4].map((i,k,ring) => {
+  const j = ring[(k+1)%4];
+  const [r,g,b] = relative[i], [u,v,w] = relative[j];
+  const det = (r-g)*(w-v) - (b-g)*(u-v);
+  return {i,j, a:(w-v)/det, b:(v-u)/det, c:(g-b)/det, d:(r-g)/det};
+});
+function separate(r,g,b,weights) {
+  weights.fill(0);
+  const light = luma(r,g,b), x = r-g, z = b-g;
+  for (const {i,j,a,b:coef,c,d} of wedges) {
+    const p = a*x + coef*z, q = c*x + d*z;
+    if (p < -1e-8 || q < -1e-8) continue;
+    const dark = p*Y[i] + q*Y[j];
+    const bright = p+q-dark;
+    // At gamut boundaries trade a little lightness for retaining the hue.
+    const fixed = Math.min(1, light/Math.max(1e-9,dark), (1-light)/Math.max(1e-9,bright));
+    const scale = .65*fixed + .35/Math.max(1,p+q);
+    weights[i] = p*scale;
+    weights[j] = q*scale;
+    weights[1] = Math.max(0,Math.min(1-(p+q)*scale,light-dark*scale));
+    weights[0] = 1-(p+q)*scale-weights[1];
+    return;
+  }
+  throw Error('Tinta fuori intervallo');
+}
+// A neutral red/green/blue mixture can replace a black/white pair without
+// changing the linear RGB mean. Solve R-G = B-G = 0 for our primaries.
+function neutralRecipe(red,green,blue) {
+  const det = (u,v) => (u[0]-u[1])*(v[2]-v[1]) - (u[2]-u[1])*(v[0]-v[1]);
+  const r=det(green,blue), g=det(blue,red), b=det(red,green), sum=r+g+b;
+  const white=(r*red[0]+g*green[0]+b*blue[0])/sum;
+  return {r:r/sum,g:g/sum,b:b/sum,white};
+}
+const neutral = neutralRecipe(relative[3],relative[5],relative[4]);
+function reduceGrain(mix,amount) {
+  const {r,g,b,white}=neutral;
+  const replace=amount*Math.min(mix[0]/(1-white),mix[1]/white);
+  if (replace<=0) return;
+  mix[0]=Math.max(0,mix[0]-replace*(1-white));
+  mix[1]=Math.max(0,mix[1]-replace*white);
+  mix[3]+=replace*r;
+  mix[5]+=replace*g;
+  mix[4]+=replace*b;
+}
+
+// Yellow is almost as bright as white. Express it in the RGB basis, using
+// black to cover the extra area and blue to balance the negative coefficient.
+function yellowRecipe() {
+  const det=([a,b,c],[d,e,f],[g,h,i])=>a*(e*i-f*h)-b*(d*i-f*g)+c*(d*h-e*g);
+  const [,,yellow,red,blue,green]=relative;
+  const volume=det(red,green,blue);
+  const r=det(yellow,green,blue)/volume;
+  const g=det(red,yellow,blue)/volume;
+  const b=det(red,green,yellow)/volume;
+  return {r,g,b,black:r+g+b-1};
+}
+const yellowMix=yellowRecipe();
+function balanceShadows(mix,amount) {
+  reduceGrain(mix,amount);
+  if (mix[2]<=0 || mix[4]<=0 || mix[0]<=0) return;
+  const {r,g,b,black}=yellowMix;
+  const fraction=amount*Math.min(mix[2],mix[0]/black,mix[4]/(-b));
+  mix[0]=Math.max(0,mix[0]-black*fraction);
+  mix[2]-=fraction;
+  mix[3]+=r*fraction;
+  mix[4]=Math.max(0,mix[4]+b*fraction);
+  mix[5]+=g*fraction;
+}
+
+// Keep the original dots in a three-pixel band around high-contrast
+// transitions. Compare both short and longer spans to catch thin lines.
+function edgeMask(data,{left,top,width,height}) {
+  const mask=new Uint8Array(N);
+  const right=left+width, bottom=top+height;
+  function edge(a,b) {
+    const r=data[a*4]-data[b*4], g=data[a*4+1]-data[b*4+1], blue=data[a*4+2]-data[b*4+2];
+    return Math.abs(luma(r,g,blue))>40 || Math.max(Math.abs(r),Math.abs(g),Math.abs(blue))>80;
+  }
+  for (let y=top;y<bottom;y++) for (let x=left;x<right;x++) {
+    const p=y*W+x;
+    if (!(x+1<right && edge(p,p+1)) && !(y+1<bottom && edge(p,p+W)) &&
+        !(x>=left+2 && x+2<right && edge(p-2,p+2)) &&
+        !(y>=top+2 && y+2<bottom && edge(p-2*W,p+2*W))) continue;
+    for (let j=Math.max(top,y-3);j<Math.min(bottom,y+4);j++)
+      mask.fill(1,j*W+Math.max(left,x-3),j*W+Math.min(right,x+4));
+  }
+  return mask;
+}
+
+// Symmetric weights for the current row (ahead only), then two full rows.
+const jjn = [7,5, 3,5,7,5,3, 1,3,5,3,1, 48];
+const stucki = [8,4, 2,4,8,4,2, 1,2,4,2,1, 42];
+
+// Each ink has its own error. The scan direction is reversed on odd rows.
+function diffuse(mix,err,cur,next,far,base,step,kernel) {
+  let best = -Infinity, ink = 0;
+  for (let k=0;k<6;k++) {
+    const value = mix[k] + err[cur+base+k];
+    if (mix[k]>0 && value>best) { best=value; ink=k; }
+    mix[k] = mix[k]>0 ? value : 0;
+  }
+  mix[ink]--;
+  for (let k=0;k<6;k++) {
+    if (mix[k]===0) continue;
+    if (kernel) {
+      const delta=mix[k]/kernel[12];
+      err[cur+base+step*6+k] += delta*kernel[0];
+      err[cur+base+step*12+k] += delta*kernel[1];
+      for (let i=0;i<5;i++) {
+        const index=base+k+(i-2)*6;
+        err[next+index] += delta*kernel[2+i];
+        err[far+index] += delta*kernel[7+i];
+      }
+      continue;
+    }
+    // Floyd–Steinberg, including the shadow-adapted variant.
+    const delta = mix[k]/16;
+    err[cur+base+step*6+k] += delta*7;
+    err[next+base-step*6+k] += delta*3;
+    err[next+base+k] += delta*5;
+    err[next+base+step*6+k] += delta;
+  }
+  return ink;
+}
+function convert(data, rect, settings) {
+  const {left,top,width,height} = rect;
+  const {exposure,contrast,saturation,warmth,reds,yellows,greens,blues,pinks} = settings;
+  const gain = 2 ** (exposure/100);
+  const tone = Uint8ClampedArray.from(linear, v => {
+    const t=clamp(gain*v);
+    const encoded=t<=.0031308 ? 12.92*t : 1.055*t**(1/2.4)-.055;
+    return 128+(255*encoded-128)*(1+contrast/100);
+  });
+  const mix = new Float64Array(6);
+  const dots = new Uint8Array(N).fill(1);
+  // Independent diffusion histories keep protected dots identical to the
+  // baseline even when their neighbours have a different mixture.
+  const kernel=settings.method==='jjn' ? jjn : settings.method==='stucki' ? stucki : null;
+  const shadows=settings.method==='shadows' && saturation!==-100;
+  // Two guard pixels per side prevent a wide kernel wrapping into another row.
+  const row=(width+4)*6, err=new Float32Array(row*3);
+  const level=clamp((settings.grain || 0)/100);
+  const strength=level*(1.6-.6*level); // 50 reproduces the 65% trial.
+  const edges=level && edgeMask(data,rect);
+  const smoothErr=level && new Float32Array(row*3);
+  const smoothMix=level && new Float64Array(6);
+  for (let y=0;y<height;y++) {
+    const step = y%2 ? -1 : 1;
+    const cur=y%3*row, next=(y+1)%3*row, far=(y+2)%3*row;
+    // The next row already contains contributions from the preceding row.
+    err.fill(0,far,far+row);
+    if (level) smoothErr.fill(0,far,far+row);
+    for (let n=0;n<width;n++) {
+      const x = step>0 ? n : width-1-n;
+      const pos = (top+y)*W + left+x, off = pos*4;
+      let r = tone[data[off]], g = tone[data[off+1]], b = tone[data[off+2]];
+      const hi = Math.max(r,g,b), lo = Math.min(r,g,b), range = hi-lo;
+      const gray = luma(r,g,b);
+      let boost = saturation;
+      if (range && (reds || yellows || greens || blues || pinks)) {
+        const h = ((hi===r ? (g-b)/range : hi===g ? 2+(b-r)/range : 4+(r-g)/range)+6)%6;
+        const band = h<1 ? reds*(1-h)+yellows*h :
+          h<2 ? yellows*(2-h)+greens*(h-1) :
+          h<4 ? (greens*(4-h)+blues*(h-2))/2 :
+          h<5 ? blues*(5-h)+pinks*(h-4) : pinks*(6-h)+reds*(h-5);
+        boost += band;
+      }
+      const sat = Math.max(0,1+boost/100)*clamp((range-3)/10);
+      const temp = warmth*.35*(1-Math.abs(gray/127.5-1));
+      r = Math.round(255*clamp((gray+(r-gray)*sat+temp)/255));
+      g = Math.round(255*clamp((gray+(g-gray)*sat)/255));
+      b = Math.round(255*clamp((gray+(b-gray)*sat-temp)/255));
+      separate(linear[r],linear[g],linear[b],mix);
+      const base = (x+2)*6;
+      const shadow=clamp((.36-luma(linear[r],linear[g],linear[b]))/.20);
+      // Rebalance the *base* mixture here, even on dark edges and near
+      // greys. The slider can then remove more white away from edges.
+      if (shadows) balanceShadows(mix,.85*shadow);
+      if (level) smoothMix.set(mix);
+      dots[pos] = diffuse(mix,err,cur,next,far,base,step,kernel);
+      if (level) {
+        const amount=strength*shadow*(shadows ? 1 : clamp((range-4)/12));
+        if (shadows) balanceShadows(smoothMix,amount);
+        else reduceGrain(smoothMix,amount);
+        const ink=diffuse(smoothMix,smoothErr,cur,next,far,base,step,kernel);
+        if (amount>0 && !edges[pos]) dots[pos]=ink;
+      }
+    }
+  }
+  return pack(dots);
+}
+function pack(dots) {
+  const bytes = new Uint8Array(N/2);
+  let i=0;
+  for (let x=0;x<W;x++) for (let p=N-W+x;p>=W;p-=2*W)
+    bytes[i++] = (codes[dots[p]]<<4) | codes[dots[p-W]];
+  return bytes;
+}
+function decode(bytes) {
+  if (bytes.length!==N/2) throw Error('Lunghezza non valida');
+  const dots = new Uint8Array(N);
+  let i=0;
+  for (let x=0;x<W;x++) for (let p=N-W+x;p>=W;p-=2*W) {
+    const pair = bytes[i++];
+    dots[p] = lookup[pair>>4];
+    dots[p-W] = lookup[pair&15];
+  }
+  if (dots.includes(255)) throw Error('Codice colore sconosciuto');
+  return dots;
+}
+function simulate(dots, far=false) {
+  const rgba = new Uint8ClampedArray(N*4);
+  const row = W*3, tmp = new Float32Array(N*3);
+  for (let i=0;i<N;i++) {
+    const x=i%W;
+    const a=paper[dots[x ? i-1 : i]], b=paper[dots[i]], c=paper[dots[x===W-1 ? i : i+1]];
+    const left=paper[dots[i-Math.min(x,2)]],right=paper[dots[i+Math.min(W-1-x,2)]];
+    for (let k=0;k<3;k++) tmp[i*3+k] = far ? (left[k]+2*a[k]+3*b[k]+2*c[k]+right[k])/9 : (a[k]+2*b[k]+c[k])*.25;
+  }
+  for (let i=0;i<N;i++) {
+    const up=i<W ? 0 : row, down=i>=N-W ? 0 : row;
+    for (let k=0;k<3;k++) {
+      const p=i*3+k;
+      const v=far ? (tmp[p-(i<2*W?up:2*row)]+2*tmp[p-up]+3*tmp[p]+2*tmp[p+down]+tmp[p+(i>=N-2*W?down:2*row)])/9
+                  : (tmp[p-up]+2*tmp[p]+tmp[p+down])*.25;
+      rgba[4*i+k]=gamma[Math.round(4096*clamp(v))];
+    }
+    rgba[4*i+3]=255;
+  }
+  return rgba;
+}
+// Paired averages, same spatial support in both images. Ignore letterbox bars.
+function analyze(data,dots,rect) {
+  const {left,top,width,height} = rect;
+  const counts = Array(6).fill(0), tiles = [];
+  let total=0;
+  for (let y=top;y<top+height;y+=8) for (let x=left;x<left+width;x+=8) {
+    let r=0,g=0,b=0,u=0,v=0,w=0,n=0;
+    for (let j=y;j<Math.min(y+8,top+height);j++) for (let i=x;i<Math.min(x+8,left+width);i++) {
+      const p=j*W+i, ink=dots[p], rgb=paper[ink];
+      counts[ink]++; n++;
+      r+=linear[data[p*4]]; g+=linear[data[p*4+1]]; b+=linear[data[p*4+2]];
+      u+=rgb[0]; v+=rgb[1]; w+=rgb[2];
+    }
+    const a=toLab(r/n,g/n,b/n), c=toLab(u/n,v/n,w/n);
+    const delta=Math.hypot(a[0]-c[0],a[1]-c[1],a[2]-c[2]);
+    total+=delta*n;
+    tiles.push(...a,...c,delta);
+  }
+  return {counts,tiles:new Float32Array(tiles),mean:total/(width*height)};
+}
+function render({data,rect,settings,sample,far}) {
+  const frame = sample || convert(data,rect,settings);
+  const dots = decode(frame);
+  return {frame,dots,preview:simulate(dots,far),stats:sample ? null : analyze(data,dots,rect),
+    inks:paper.map(rgb=>rgb.map(v=>gamma[Math.round(4096*clamp(v))]))};
+}
+self.onmessage = ({data}) => {
+  try {
+    const result = render(data);
+    self.postMessage(result,[result.frame.buffer,result.dots.buffer,result.preview.buffer]);
+  } catch (error) { self.postMessage({error:error.message}); }
+};</script>
+<script>'use strict';
+const portable=true;
+'use strict';
+const $ = id => document.getElementById(id);
+const select = (container,key,value) => {
+  for (const b of $(container).querySelectorAll('button'))
+    b.setAttribute('aria-pressed',String(b.dataset[key]===value));
+};
+const width=600,height=400,canvas=$('picture'),ctx=$('original').getContext('2d',{willReadFrequently:true});
+const output=$('output').getContext('2d');
+const natural = {exposure:0,contrast:0,saturation:0,warmth:0,reds:0,yellows:0,greens:0,blues:0,pinks:0};
+const styles = {natural,soft:{...natural,contrast:-10,saturation:10},bold:{...natural,contrast:15,saturation:30}};
+const blank = {...natural,grain:0,method:'fs'};
+const methods = {
+  fs:['Floyd','Floyd–Steinberg distribuisce l’errore su 4 punti vicini. È la trama originale di Incho 2.'],
+  jjn:['JJN','Jarvis–Judice–Ninke distribuisce l’errore su 12 punti. Provalo sulle sfumature del cielo.'],
+  stucki:['Stucki','Stucki dà più peso ai punti vicini rispetto a JJN. Confronta i dettagli fini.'],
+  shadows:['Ombre','Floyd–Steinberg con meno bianco e giallo nelle ombre. Sui grigi scuri potresti vedere punti colorati.']
+};
+let settings={...blank},view,source,rect,data,savedView,drag,point,reference;
+let mode='paper',tab='adjust',result,pending,busy=false,locked=false,working=false;
+let display=true,online=false,readyAt=0,confirmed='',timer,noticeTimer;
+const fmt = n => n.toFixed(1).replace('.',',');
+function message(text,error=false,permanent=false) {
+  const box=$('message');
+  clearTimeout(noticeTimer);
+  box.hidden=!text;
+  box.className=error?'error':'';
+  box.textContent='';
+  if (!text) return;
+  if (!permanent) {
+    const close=document.createElement('button');
+    close.textContent='×'; close.setAttribute('aria-label','Chiudi');
+    close.onclick=()=>message('');
+    box.append(close);
+    if(!error) noticeTimer=setTimeout(()=>message(''),9000);
+  }
+  box.append(document.createTextNode(text));
+}
+$('help').onclick=()=>$('guide').showModal();
+$('close').onclick=()=>$('guide').close();
+function lock(state) {
+  locked=state;
+  document.querySelectorAll('button,input').forEach(el=>el.disabled=state);
+  $('editor').style.pointerEvents=state?'none':'';
+  delivery();
+}
+function crc32(bytes) {
+  let crc=-1;
+  for (const byte of bytes) {
+    crc ^= byte;
+    for (let bit=0;bit<8;bit++) crc=(crc>>>1)^((crc&1)?0xedb88320:0);
+  }
+  return (~crc>>>0).toString(16).padStart(8,'0');
+}
+function delivery() {
+  if(portable) {
+    $('send').disabled=$('keep').disabled=!!(locked||working||savedView||!result);
+    $('send').textContent=working?'Elaborazione…':online?'Invia alla cornice':'Metti in coda';
+    $('wait').textContent='';
+    return;
+  }
+  const seconds=Math.max(0,Math.ceil((readyAt-Date.now())/1000));
+  const sent=result && confirmed===result.crc;
+  $('send').disabled=!!(locked||working||savedView||!result||seconds||sent);
+  $('send').textContent=locked?'Attendi…':working?'Elaborazione…':sent?'Foto inviata':display?'Invia alla cornice':'Invia senza display';
+  $('wait').textContent=seconds?'Prossimo invio tra '+Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0'):
+    sent?'CRC32 '+confirmed:!online?'Verifica il Wi-Fi Incho prima di inviare.':'';
+}
+function cooldown(seconds) {
+  clearInterval(timer);
+  readyAt=Date.now()+seconds*1000;
+  if(seconds>0) timer=setInterval(()=>{
+    if (Date.now()>=readyAt) clearInterval(timer);
+    delivery();
+  },500);
+  delivery();
+}
+const clockHeader=()=>String(Math.floor(Date.now()/1000));
+async function statusCheck() {
+  const abort=new AbortController();
+  const timeout=setTimeout(()=>abort.abort(),6000);
+  try {
+    const response=await fetch('/api/status',{headers:{'X-Incho-Time':clockHeader()},cache:'no-store',signal:abort.signal});
+    const state=await response.json();
+    if (!response.ok || ![2,3].includes(state.version)) throw Error();
+    online=true;
+    display=state.display;
+    $('connection').textContent=display?'Cornice connessa':'Prova senza display';
+    cooldown(state.wait);
+  } catch {
+    online=false;
+    $('connection').textContent='Verifica Wi-Fi';
+  } finally {
+    clearTimeout(timeout);
+    $('connection').classList.toggle('online',online);
+    delivery();
+  }
+}
+// At most one active render and one replaceable request. A stale result
+// never becomes the frame behind the send button.
+const workerURL=URL.createObjectURL(new Blob([$('engine').textContent],{type:'text/javascript'}));
+let worker;
+function failed() {
+  pending=null;working=busy=false;result=null;
+  delivery();
+  message('Elaborazione non riuscita. Riprova con una foto più piccola.',true);
+}
+function run() {
+  if (!pending || busy) return;
+  const job=pending;
+  pending=null;busy=true;
+  try {
+    if (!worker) {
+      worker=new Worker(workerURL);
+      worker.onerror=()=>{worker.terminate();worker=null;failed()};
+      worker.onmessage=({data:response})=>{
+        busy=false;
+        if(pending) return run();
+        if(response.error) return failed();
+        result=response;
+        result.crc=crc32(result.frame);
+        output.putImageData(new ImageData(result.preview,width,height),0,0);
+        working=false;
+        delivery();
+        updateLab();
+        if(portable && source) saveDraft();
+      };
+    }
+    worker.postMessage(job);
+  } catch { failed(); }
+}
+function queue(sample) {
+  result=null;
+  working=true;
+  pending={data,rect,settings,sample,far:$('far').checked};
+  $('save').disabled=$('recall').disabled=true;
+  delivery();
+  $('lab').style.opacity='.55';
+  run();
+}
+function drawSource() {
+  const sideways=view.turns%2;
+  const w=sideways?source.naturalHeight:source.naturalWidth;
+  const h=sideways?source.naturalWidth:source.naturalHeight;
+  const scale=view.zoom?Math.max(width/w,height/h)*view.zoom:Math.min(width/w,height/h);
+  const dw=Math.max(1,Math.round(w*scale)),dh=Math.max(1,Math.round(h*scale));
+  const left=dw<=width?Math.floor((width-dw)/2):Math.round(Math.max(width-dw,Math.min(0,width/2-dw*view.cx)));
+  const top=dh<=height?Math.floor((height-dh)/2):Math.round(Math.max(height-dh,Math.min(0,height/2-dh*view.cy)));
+  view.cx=dw<=width?.5:(width/2-left)/dw;
+  view.cy=dh<=height?.5:(height/2-top)/dh;
+  ctx.fillStyle='white';ctx.fillRect(0,0,width,height);
+  ctx.save();
+  ctx.translate(left+dw/2,top+dh/2);
+  ctx.rotate(view.turns*Math.PI/2);
+  const iw=sideways?dh:dw,ih=sideways?dw:dh;
+  ctx.imageSmoothingQuality='high';
+  ctx.drawImage(source,-iw/2,-ih/2,iw,ih);
+  ctx.restore();
+  return {dw,dh,left:Math.max(left,0),top:Math.max(top,0),width:Math.min(width,dw),height:Math.min(height,dh)};
+}
+function compose() {
+  point=reference=null;
+  rect=drawSource();
+  data=ctx.getImageData(0,0,width,height).data;
+  showView(mode);
+  syncControls();
+  queue();
+}
+function showView(which) {
+  mode=which;
+  const split=which==='split'&&!savedView;
+  $('original').hidden=!savedView&&mode==='paper';
+  $('split').hidden=$('divider').hidden=!split;
+  $('target').hidden=!!(savedView||split||!point||tab!=='lab');
+  $('original').style.clipPath=split?'inset(0 '+(100-$('split').value)+'% 0 0)':'none';
+  $('divider').style.left=$('split').value+'%';
+  select('views','view',mode);
+  $('caption').textContent=savedView?'Trascina per inquadrare':split?'Originale a sinistra · Carta a destra':
+    mode==='source'?'Originale nella cornice 3:2':$('far').checked?'Vista da lontano · I punti inviati restano gli stessi.':'Simulazione dai colori tipici del pannello. La luce può cambiare la resa.';
+}
+$('split').oninput=()=>showView('split');
+for (const b of $('views').children) b.onclick=()=>showView(b.dataset.view);
+function showTab(which) {
+  tab=which;
+  if(tab==='lab') $('labDither').append($('ditherControls'));
+  else $('grainHint').after($('ditherControls'));
+  $('editor').classList.toggle('testing',tab==='lab');
+  $('adjust').hidden=tab!=='adjust';
+  $('lab').hidden=tab!=='lab';
+  select('tabs','tab',which);
+  showView(mode);
+  updateLab();
+}
+for (const b of $('tabs').children) b.onclick=()=>showTab(b.dataset.tab);
+let originalFile=null, importedJob='';
+function openEditor(image,sample,record=null) {
+  importedJob=record?.job || '';
+  originalFile=record?.original || null;
+  if(portable) enterEditor();
+  source=image;
+  settings={...blank,...record?.settings};
+  view={turns:0,cx:.5,cy:.5,zoom:0,...record?.view};
+  point=reference=result=data=null;
+  $('welcome').hidden=true;$('editor').hidden=false;
+  $('geometry').hidden=$('views').hidden=$('photoTools').hidden=!image;
+  $('demo').hidden=!!image;
+  $('split').value=50;
+  $('far').checked=false;
+  $('showPhoto').checked=$('showPaper').checked=true;
+  $('adjust').querySelector('details').open=false;
+  mode='paper';
+  showTab('adjust');
+  if (image) compose(); else queue(sample);
+  window.scrollTo(0,0);
+}
+for (const b of document.querySelectorAll('.pick')) b.onclick=()=>$('file').click();
+$('file').onchange=async()=>{
+  const file=$('file').files[0];
+  if (!file) return;
+  $('file').value='';
+  await loadPhoto({file});
+};
+async function loadPhoto(record) {
+  const file=record.file || new Blob([record.original.bytes],{type:record.original.type});
+  lock(true);message('Apro la foto…',false,true);
+  const url=URL.createObjectURL(file);
+  try {
+    const img=new Image();
+    await new Promise((ok,fail)=>{img.onload=ok;img.onerror=fail;img.src=url});
+    message('');
+    if(portable && !record.original) record.original={type:file.type,bytes:await file.arrayBuffer()};
+    openEditor(img,null,record);
+  } catch {message('Foto non leggibile. Scegli un JPEG o PNG già salvato sul telefono.',true)}
+  finally {URL.revokeObjectURL(url);lock(false)}
+}
+$('sample').onclick=async()=>{
+  lock(true);message('Carico il campione…',false,true);
+  const abort=new AbortController(),timeout=setTimeout(()=>abort.abort(),12000);
+  try {
+    const res=await fetch('/sample.bin',{signal:abort.signal});
+    const bytes=new Uint8Array(await res.arrayBuffer());
+    if(!res.ok||bytes.length!==120000||crc32(bytes)!=='45d16e72') throw Error();
+    message('');
+    openEditor(null,bytes);
+  } catch {message('Campione non disponibile. Controlla la rete Incho.',true)}
+  finally {clearTimeout(timeout);lock(false)}
+};
+$('rotate').onclick=()=>{
+  view={...view,turns:(view.turns+1)%4,cx:1-view.cy,cy:view.cx};
+  compose();
+};
+function editing(on) {
+  $('cropTools').hidden=!on;
+  $('side').hidden=$('views').hidden=$('toolbar').hidden=on;
+  canvas.classList.toggle('editing',on);
+  showView(mode);
+}
+$('crop').onclick=()=>{
+  savedView={...view};
+  view.zoom=view.zoom||1;
+  $('zoom').value=100*view.zoom;
+  editing(true);drawSource();
+};
+$('zoom').oninput=()=>{view.zoom=Number($('zoom').value)/100;drawSource()};
+canvas.onpointerdown=e=>{
+  if (!savedView||drag||e.button!==0) return;
+  canvas.setPointerCapture(e.pointerId);
+  drag={...drawSource(),...view,id:e.pointerId,x:e.clientX,y:e.clientY};
+};
+canvas.onpointermove=e=>{
+  if (!drag||e.pointerId!==drag.id) return;
+  const scale=width/canvas.clientWidth;
+  view.cx=drag.cx-(e.clientX-drag.x)*scale/drag.dw;
+  view.cy=drag.cy-(e.clientY-drag.y)*scale/drag.dh;
+  drawSource();
+};
+canvas.onlostpointercapture=()=>{drag=null};
+function finishCrop(cancel) {
+  drag=null;
+  if(cancel) view=savedView;
+  savedView=null;editing(false);
+  if(cancel) drawSource(); else compose();
+  delivery();
+}
+$('cancel').onclick=()=>finishCrop(true);
+$('whole').onclick=()=>{view.zoom=0;finishCrop(false)};
+$('apply').onclick=()=>finishCrop(false);
+
+function slider(key,label,max,tint,min=-max) {
+  const el=document.createElement('label');
+  el.className='slider';
+  el.style.setProperty('--tint',tint||'transparent');
+  el.innerHTML=label+'<input type="range" min="'+min+'" max="'+max+'" id="'+key+'"><output></output>';
+  $(tint?'bands':'basic').append(el);
+  $('variable').add(new Option(key==='grain'?'Grana':label,key));
+  $(key).oninput=()=>change({...settings,[key]:Number($(key).value)});
+}
+slider('exposure','Esposizione',100);
+slider('contrast','Contrasto',60);
+slider('saturation','Saturazione',100);
+slider('warmth','Calore',100);
+slider('grain','Riduzione grana',100,null,0);
+$('grain').setAttribute('aria-describedby','grainHint');
+slider('reds','Rossi',100,'#c43e29');
+slider('yellows','Gialli',100,'#dfa821');
+slider('greens','Verdi',100,'#298255');
+slider('blues','Blu',100,'#3660a3');
+slider('pinks','Rosa',100,'#d47095');
+$('variable').value='saturation';
+$('variable').onchange=syncControls;
+$('tune').oninput=()=>change({...settings,[$('variable').value]:Number($('tune').value)});
+$('far').onchange=()=>{showView('paper');queue()};
+function syncControls(){
+  select('methods','method',settings.method);
+  $('methodHint').textContent=methods[settings.method][1];
+  for (const [k,v] of Object.entries(settings)) {
+    if(k==='method') continue;
+    $(k).value=v;
+    $(k).nextElementSibling.value=(v>0&&k!=='grain'?'+':'')+(k==='exposure'? (v/100).toFixed(2).replace('.',','):v);
+  }
+  const current=$($('variable').value);
+  $('tune').min=current.min;
+  $('tune').max=current.max;
+  $('tune').value=current.value;
+  $('tune').nextElementSibling.value=current.nextElementSibling.value;
+  const active=Object.keys(styles).find(id=>Object.keys(natural).every(k=>styles[id][k]===settings[k]));
+  select('profiles','style',active);
+  $('recall').hidden=!reference;
+  $('save').textContent=reference?'Sostituisci A':'Memorizza resa';
+  $('comparison').textContent=reference?'A · '+methods[reference.settings.method][0]+' · Grana '+reference.settings.grain+' · ΔE '+fmt(reference.mean)+' · CRC32 '+reference.crc:
+    'Puoi confrontare due regolazioni senza aggiornare la cornice.';
+}
+function change(next){
+  settings={...next};
+  if(mode==='source') showView('paper');
+  syncControls();
+  queue();
+}
+for(const button of $('profiles').children) button.onclick=()=>change({...settings,...styles[button.dataset.style]});
+for(const button of $('methods').children) button.onclick=()=>change({...settings,method:button.dataset.method});
+$('reset').onclick=()=>change(blank);
+function snapshot(){return {settings:{...settings},mean:result.stats.mean,crc:result.crc}}
+$('save').onclick=()=>{
+  if (!result) return;
+  reference=snapshot();syncControls();updateLab();
+};
+$('recall').onclick=()=>{
+  if (!reference||!result) return;
+  const next=reference.settings;
+  reference=snapshot();change(next);
+};
+// Same scale and coordinate system for the photograph and the printed dots.
+const names=['Nero','Bianco','Giallo','Rosso','Blu','Verde'];
+function plot(stats) {
+  const c=$('plot').getContext('2d');
+  c.setTransform(2,0,0,2,0,0);
+  c.clearRect(0,0,360,255);
+  function line(x,y,u,v,color) {
+    c.strokeStyle=color;
+    c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.stroke();
+  }
+  c.font='12px sans-serif';c.textAlign='center';c.fillStyle='#45524d';
+  for(let i=-80;i<=80;i+=40) {
+    line(180+i*.72,15,180+i*.72,175,i?'#e7e8e2':'#abb3ac');
+    line(100,95+i*.72,260,95+i*.72,i?'#e7e8e2':'#abb3ac');
+  }
+  c.fillText('−a* Verde',43,99);c.fillText('+a* Rosso',316,99);
+  c.fillText('+b* Giallo',180,12);c.fillText('−b* Blu',180,190);
+  const hist=[new Uint32Array(50),new Uint32Array(50)];
+  const tiles=stats.tiles;
+  const enabled=[$('showPhoto').checked,$('showPaper').checked];
+  const colors=['#204b82','#bd3921'];
+  // Accumulate both layers before drawing so overlap is visible even in dense clusters.
+  const density=new Uint16Array(161*161*2);
+  for(let i=0;i<2;i++) {
+    for(let n=i*3;n<tiles.length;n+=7) {
+      const l=tiles[n],a=tiles[n+1],b=tiles[n+2];
+      hist[i][Math.min(49,Math.floor(l/2))]++;
+      if(enabled[i]) density[2*(Math.round(80+a*.72)+161*Math.round(80-b*.72))+i]++;
+    }
+  }
+  for(let k=0;k<density.length;k+=2) {
+    const a=Math.sqrt(density[k]), b=Math.sqrt(density[k+1]);
+    if(!a&&!b) continue;
+    c.globalAlpha=Math.min(.92,.33+.12*(a+b));
+    c.fillStyle=a&&b?'#622858':colors[a?0:1];
+    c.fillRect(99.5+(k/2)%161,14.5+Math.floor(k/322),1.4,1.4);
+  }
+  c.globalAlpha=1;
+  line(15,232,345,232,'#abb3ac');
+  c.fillStyle='#45524d';
+  c.fillText('Nero',30,248);c.fillText('Chiarezza L*',180,248);c.fillText('Bianco',326,248);
+  const max=Math.max(1,...hist[0],...hist[1]);
+  for(let i=0;i<2;i++) if(enabled[i]) {
+    c.strokeStyle=colors[i];c.lineWidth=1.6;c.beginPath();
+    hist[i].forEach((value,k)=>c.lineTo(15+k*330/49,232-36*value/max));
+    c.stroke(); c.lineWidth=1;
+  }
+}
+function inspect() {
+  const {dots,inks,stats}=result;
+  const counts=point?Array(6).fill(0):stats.counts;
+  $('inspect').hidden=$('clearPoint').hidden=!point;
+  $('hint').hidden=!!point;
+  if(point) {
+    const {x,y}=point;
+    const lens=$('lens').getContext('2d');
+    const pixels=lens.createImageData(24,24);
+    let sum=0,num=0,isolated=0;
+    const neighbours=[-601,-600,-599,-1,1,599,600,601];
+    for(let j=0;j<24;j++) for(let i=0;i<24;i++) {
+      const index=(y+j)*600+x+i,ink=dots[index];
+      const p=4*(j*24+i);
+      pixels.data.set(inks[ink],p);pixels.data[p+3]=255;
+      const dx=x+i-rect.left,dy=y+j-rect.top;
+      if(dx<0||dy<0||dx>=rect.width||dy>=rect.height) continue;
+      counts[ink]++;
+      if (ink===1 && dx>0 && dy>0 && dx<rect.width-1 && dy<rect.height-1 &&
+          neighbours.every(d=>dots[index+d]!==1)) isolated++;
+      const tile=Math.floor(dy/8)*Math.ceil(rect.width/8)+Math.floor(dx/8);
+      sum+=stats.tiles[tile*7+6];num++;
+    }
+    lens.putImageData(pixels,0,0);
+    $('local').textContent='Lente 24 × 24\n'+num+' punti nella foto\nBianchi isolati · '+isolated+'\nΔE locale ≈ '+fmt(sum/num);
+  }
+  const total=counts.reduce((a,b)=>a+b);
+  $('inks').innerHTML=names.map((name,i)=>'<span><i style="background:rgb('+inks[i].join(',')+')"></i>'+name+
+    '<b>'+fmt(counts[i]*100/total)+'%</b></span>').join('');
+}
+function updateLab(){
+  if(!result || !result.stats) return;
+  $('save').disabled=$('recall').disabled=locked;
+  $('lab').style.opacity='';
+  if (tab!=='lab') return;
+  const {stats}=result;
+  plot(stats);
+  $('score').textContent='ΔE76 medio '+fmt(stats.mean);
+  const diff=reference?stats.mean-reference.mean:0;
+  $('change').textContent=reference?(diff>0?'+':'')+fmt(diff)+' rispetto ad A':'CRC32 '+result.crc;
+  inspect();
+}
+for(const id of ['showPhoto','showPaper']) $(id).onchange=()=>{
+  if(!$('showPhoto').checked&&!$('showPaper').checked) $(id==='showPhoto'?'showPaper':'showPhoto').checked=true;
+  updateLab();
+};
+canvas.onclick=e=>{
+  if (!source || savedView || mode==='split' || tab!=='lab' || !result) return;
+  const box=canvas.getBoundingClientRect();
+  const x=Math.floor(600*(e.clientX-box.left)/box.width),y=Math.floor(400*(e.clientY-box.top)/box.height);
+  if(x<rect.left||y<rect.top||x>=rect.left+rect.width||y>=rect.top+rect.height)
+    return message('Tocca la foto dentro i margini bianchi.');
+  point={x:Math.min(576,Math.max(0,x-12)),y:Math.min(376,Math.max(0,y-12))};
+  $('target').style.left=point.x/6+'%';
+  $('target').style.top=point.y/4+'%';
+  showView(mode);inspect();
+};
+$('clearPoint').onclick=()=>{point=null;showView(mode);inspect()};
+const frameHost=portable?'http://192.168.4.1':'';
+const uncertainMessage='Conferma non ricevuta. Lascia collegato il cavo, controlla il Wi-Fi Incho e attendi la fine dei lampeggi.';
+const successMessage='Foto aggiornata. Ora puoi scollegare il cavo.';
+
+function sendFrame({frame,crc,job},deviceId) {
+  return new Promise(resolve=>{
+    const req=new XMLHttpRequest();
+    req.open('POST',frameHost+'/api/frame');
+    req.timeout=110000;
+    req.setRequestHeader('Content-Type','application/octet-stream');
+    req.setRequestHeader('X-Frame-CRC32',crc);
+    req.setRequestHeader('X-Incho-Time',clockHeader());
+    if(job) req.setRequestHeader('X-Incho-Job-Id',job);
+    if(deviceId) req.setRequestHeader('X-Incho-Device',deviceId);
+    req.upload.onload=()=>message('Aggiornamento in corso…\nLascia il cavo collegato e l’app aperta.',false,true);
+    const uncertain=()=>resolve({state:'uncertain',text:uncertainMessage});
+    req.onerror=req.ontimeout=req.onabort=uncertain;
+    req.onload=()=>{
+      if(req.status!==200) {
+        const wait=Number(req.getResponseHeader('Retry-After'));
+        const state=req.status===429?'waiting':req.status===504||req.status===409?'uncertain':'rejected';
+        return resolve({state,wait,text:req.responseText||'Invio rifiutato.'});
+      }
+      const panel=req.responseText==='Aggiornamento completato. Pannello in riposo.';
+      const test=req.responseText==='Foto ricevuta e verificata dall’ESP32.';
+      if((!panel&&!test)||req.getResponseHeader('X-Frame-CRC32')!==crc) return uncertain();
+      resolve({state:panel?'done':'test',wait:panel?180:0,
+        text:panel?successMessage:'Foto verificata in memoria. Display disattivato.'});
+    };
+    req.send(frame);
+  });
+}
+
+function validFrame({frame,crc}) {
+  return frame instanceof Uint8Array && frame.length===120000 && crc32(frame)===crc;
+}
+
+$('import').onclick=()=>$('packet').click();
+$('packet').onchange=async()=>{
+  const file=$('packet').files[0];
+  $('packet').value='';
+  if(!file) return;
+  lock(true);
+  try {
+    if(file.size>165000) throw Error();
+    const packet=JSON.parse(await file.text());
+    if(packet.format!=='incho-1'||!/^[a-f0-9]{32}$/.test(packet.job)) throw Error();
+    const frame=Uint8Array.from(atob(packet.data),c=>c.charCodeAt(0));
+    if(!validFrame({frame,crc:packet.crc})) throw Error();
+    openEditor(null,frame,{job:packet.job});
+    message('');
+  } catch {
+    message('Scegli un file Incho valido salvato da Foto pronte.',true);
+  } finally {lock(false)}
+};
+
+if(!portable){
+  statusCheck();
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!locked) statusCheck()});
+  window.addEventListener('online',()=>{if(!locked) statusCheck()});
+  $('send').onclick=async()=>{
+    if($('send').disabled||!result) return;
+    lock(true);
+    message('Invio in corso…',false,true);
+    try {
+      const reply=await sendFrame({...result,job:importedJob});
+      const ok=reply.state==='done'||reply.state==='test';
+      if(ok) confirmed=result.crc;
+      if(reply.wait>0) cooldown(reply.wait);
+      if(reply.state==='uncertain') statusCheck();
+      message(reply.text,!ok);
+    } catch {message(uncertainMessage,true)}
+    finally {lock(false)}
+  };
+}
+// The gallery holds only previews. Load full frames and sources individually.
+const database=new Promise((resolve,reject)=>{
+  const request=indexedDB.open('incho-oslo',1);
+  request.onupgradeneeded=()=>{
+    for(const name of ['photos','previews','state']) request.result.createObjectStore(name);
+  };
+  request.onsuccess=()=>resolve(request.result);
+  request.onerror=()=>reject(request.error);
+});
+async function readRecord(store,key){
+  const db=await database;
+  return new Promise((resolve,reject)=>{
+    const table=db.transaction(store).objectStore(store);
+    const request=key===undefined ? table.getAll() : table.get(key);
+    request.onsuccess=()=>resolve(request.result);
+    request.onerror=()=>reject(request.error);
+  });
+}
+
+// Compare the job and its phase in the same transaction that claims it.
+// Another open tab may have sent or replaced the queued photo.
+async function updateLibrary(change,expected){
+  const db=await database;
+  return new Promise((resolve,reject)=>{
+    const tx=db.transaction(['state','photos','previews'],'readwrite');
+    const state=tx.objectStore('state');
+    const request=state.get('next');
+    tx.oncomplete=resolve;
+    tx.onabort=()=>reject(tx.error||Error('changed'));
+    request.onsuccess=()=>{
+      const current=request.result;
+      if(expected!==undefined && (current?.job!==expected?.job || current?.phase!==expected?.phase)){
+        tx.abort();
+        return;
+      }
+      change(state,tx.objectStore('photos'),tx.objectStore('previews'),current);
+    };
+  });
+}
+function storageFailure(error){
+  if(error.message==='changed') {
+    message('La coda è cambiata in un’altra finestra. Controlla la prossima foto.',true);
+    return showLibrary();
+  }
+  message('Salvataggio locale non riuscito. Controlla lo spazio libero e i permessi del browser.',true);
+}
+function randomId(){
+  return Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('');
+}
+let nextPhoto=null, checking=false, retryTimer, visibleRecord, draftId;
+let galleryVersion=0;
+function enterEditor(){
+  clearTimeout(retryTimer);
+  galleryVersion++;
+  draftId=randomId();
+  $('home').hidden=false;
+  $('outbox').hidden=$('collection').hidden=$('offline').hidden=true;
+}
+function saveDraft(){
+  if(!originalFile || $('editor').hidden || savedView) return;
+  const draft={settings:{...settings},view:{...view},id:draftId};
+  const original=originalFile;
+  updateLibrary(state=>{
+    const previous=state.get('draft');
+    previous.onsuccess=()=>{
+      if(previous.result?.id!==draft.id) state.put({...original,id:draft.id},'source');
+      state.put(draft,'draft');
+    };
+  }).catch(storageFailure);
+}
+async function resumeDraft(){
+  const [draft,original]=await Promise.all([readRecord('state','draft'),readRecord('state','source')]);
+  if(draft && draft.id===original?.id) await loadPhoto({...draft,original});
+  else await showLibrary();
+}
+function action(label,className,handler){
+  const button=document.createElement('button');
+  button.textContent=label;
+  button.className=className;
+  button.onclick=()=>handler().catch(storageFailure);
+  return button;
+}
+function photoCard(photo,last){
+  const article=document.createElement('article');
+  const img=new Image();
+  img.src=photo.preview;
+  img.alt='Foto pronta';
+  const date=document.createElement('small');
+  date.textContent=(last===photo.id?'Ultima inviata · ':'')+new Date(photo.time).toLocaleString('it-IT',{dateStyle:'medium',timeStyle:'short'});
+  const controls=document.createElement('div');
+  controls.className='line';
+  controls.append(action('Metti in coda','next',()=>choose(photo.id)));
+  if(photo.editable) controls.append(action('Modifica','',async()=>{
+    const record=await readRecord('photos',photo.id);
+    if(record) await loadPhoto(record);
+  }));
+  controls.append(action('Elimina','remove',async()=>{
+    if(!confirm('Eliminare questa foto dalla raccolta di Incho?')) return;
+    await updateLibrary((state,photos,previews)=>{
+      photos.delete(photo.id);
+      previews.delete(photo.id);
+    },nextPhoto);
+    await showLibrary();
+  }));
+  article.append(img,date,controls);
+  return article;
+}
+
+function showQueue(){
+  const review=nextPhoto.phase!=='ready';
+  $('queuedImage').src=visibleRecord.preview;
+  $('queueTitle').textContent=review?'Controlla la cornice':'Pronta per la cornice';
+  $('queueHint').textContent=review?'Verifica l’ultima foto prima di riprovare. Lascia collegato il cavo durante i lampeggi.':
+    'Accendi la cornice, scegli il Wi-Fi Incho e torna qui per inviare la foto.';
+  $('connect').textContent=review?'Verifica invio':'Connetti e invia';
+  $('share').hidden=!navigator.share;
+  $('editNext').hidden=!visibleRecord.original;
+}
+async function showLibrary(){
+  const generation=++galleryVersion;
+  clearTimeout(retryTimer);
+  const [items,next,last,draft]=await Promise.all([
+    readRecord('previews'),readRecord('state','next'),readRecord('state','last'),readRecord('state','draft')
+  ]);
+  const record=next && await readRecord('photos',next.id);
+  if(generation!==galleryVersion) return;
+  if(next && !record) throw Error('Foto mancante');
+  nextPhoto=next||null;
+  visibleRecord=record;
+  $('home').hidden=$('editor').hidden=true;
+  $('offline').hidden=false;
+  $('outbox').hidden=!next;
+  $('welcome').hidden=!!next;
+  $('collection').hidden=!items.length;
+  $('resume').hidden=!draft||!!next;
+  $('draft').hidden=!draft||!next;
+  if(next) showQueue();
+  const others=items.filter(item=>item.id!==next?.id).sort((a,b)=>b.time-a.time);
+  $('photos').replaceChildren(...others.map(item=>photoCard(item,last)));
+  window.scrollTo(0,0);
+}
+
+function newJob(id,job){
+  return {id,job:job||randomId(),phase:'ready'};
+}
+async function choose(id){
+  if(nextPhoto && !confirm('Sostituire la prossima foto? La precedente resterà nella raccolta.')) return;
+  const record=await readRecord('photos',id);
+  if(!record || !validFrame(record)) return message('Foto non disponibile. Riapri la raccolta.',true);
+  await updateLibrary((state,photos,previews)=>{
+    // Reinsert atomically in case another tab just removed it.
+    photos.put(record,id);
+    previews.put(metadata(record),id);
+    state.put(newJob(id),'next');
+  },nextPhoto);
+  await showLibrary();
+  checkFrame(false);
+}
+function metadata({id,time,preview,original}){
+  return {id,time,preview,editable:!!original};
+}
+async function storePhoto(enqueue){
+  if(!result||locked||working||savedView) return;
+  if(enqueue && nextPhoto && !confirm('Sostituire la prossima foto? La precedente resterà nella raccolta.')) return;
+  lock(true);
+  try {
+    const id=randomId();
+    const record={id,time:Date.now(),frame:result.frame,crc:result.crc,
+      preview:$('output').toDataURL('image/jpeg',.88),original:originalFile,settings,view};
+    await updateLibrary((state,photos,previews)=>{
+      photos.put(record,id);
+      previews.put(metadata(record),id);
+      if(enqueue) state.put(newJob(id,importedJob),'next');
+      const current=state.get('draft');
+      current.onsuccess=()=>{
+        if(current.result?.id===draftId){
+          state.delete('draft');
+          state.delete('source');
+        }
+      };
+    },nextPhoto);
+    navigator.storage?.persist?.().catch(()=>{});
+    await showLibrary();
+    message(enqueue?'Foto in coda.':'Foto salvata sul telefono.');
+  } catch(error){return storageFailure(error)}
+  finally {lock(false)}
+  if(enqueue) checkFrame(false);
+}
+
+function exportFile(){
+  const {frame,crc}=visibleRecord;
+  if(!validFrame(visibleRecord)) throw Error('File danneggiato');
+  let bytes='';
+  for(const byte of frame) bytes+=String.fromCharCode(byte);
+  const packet={format:'incho-1',job:nextPhoto.job,crc,data:btoa(bytes)};
+  return new File([JSON.stringify(packet)],'Incho-'+crc+'.txt',{type:'text/plain'});
+}
+$('export').onclick=()=>{
+  const link=document.createElement('a');
+  const file=exportFile();
+  link.download=file.name;
+  link.href=URL.createObjectURL(file);
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),60000);
+};
+$('share').onclick=async()=>{
+  try {
+    const file=exportFile();
+    if(navigator.canShare?.({files:[file]})) await navigator.share({files:[file]});
+    else await navigator.share({text:await file.text()});
+  } catch(error){
+    if(error.name!=='AbortError') message('Usa Salva file per esportare la foto.',true);
+  }
+};
+
+function connected(value){
+  online=value;
+  $('connection').textContent=value?'Cornice connessa':'Sul telefono';
+  $('connection').classList.toggle('online',value);
+  delivery();
+}
+async function probe(){
+  const controller=new AbortController();
+  const timeout=setTimeout(()=>controller.abort(),6000);
+  try {
+    const response=await fetch(frameHost+'/api/status',{
+      signal:controller.signal,cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',
+      headers:{'X-Incho-Time':clockHeader()}
+    });
+    const status=await response.json();
+    if(!response.ok||status.device!=='incho'||status.version!==3||
+       !/^[0-9a-f]{12}$/.test(status.deviceId)||!Number.isInteger(status.wait)||status.wait<0) return null;
+    return status;
+  } catch {return null}
+  finally {clearTimeout(timeout)}
+}
+
+function later(seconds){
+  clearTimeout(retryTimer);
+  const until=Date.now()+seconds*1000;
+  function tick(){
+    if(document.hidden||!$('editor').hidden||!nextPhoto) return;
+    const left=Math.ceil((until-Date.now())/1000);
+    if(left<=0) return checkFrame(false);
+    $('queueHint').textContent='Invio tra '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0')+'. Tieni aperta Incho.';
+    retryTimer=setTimeout(tick,1000);
+  }
+  tick();
+}
+async function markDone(item){
+  await updateLibrary(state=>{
+    state.put(item.id,'last');
+    state.delete('next');
+  },item);
+  await showLibrary();
+  message(successMessage);
+}
+
+async function checkFrame(manual){
+  if(locked||checking||document.hidden||!nextPhoto||!$('editor').hidden) return;
+  checking=true;
+  const item=nextPhoto;
+  const photo=visibleRecord;
+  let sendingNow=false;
+  clearTimeout(retryTimer);
+  try {
+    const paired=await readRecord('state','device');
+    if(!paired && !manual) {
+      $('queueHint').textContent='Per il primo invio scegli il Wi-Fi Incho, poi tocca Connetti e invia.';
+      return;
+    }
+    $('queueHint').textContent='Cerco la cornice…';
+    const status=await probe();
+    if(nextPhoto!==item||!$('editor').hidden||document.hidden||locked) return;
+    connected(!!status && (!paired||paired===status.deviceId));
+    if(!status) {
+      $('queueHint').textContent='Scegli il Wi-Fi Incho e riprova. Se il browser blocca l’invio, usa Salva file.';
+      return;
+    }
+    if(!online) {
+      $('queueHint').textContent='Questa cornice è diversa da quella associata.';
+      return;
+    }
+    if(status.display!==true){
+      $('queueHint').textContent='Cornice in modalità di prova. Foto conservata in coda.';
+      return;
+    }
+    if(!validFrame(photo)) return message('Foto danneggiata. Preparala di nuovo.',true);
+    if(status.lastJobId===item.job && status.completed && status.lastFrameCrc===photo.crc) {
+      await markDone(item);
+      return;
+    }
+    if(item.phase!=='ready'||status.lastJobId===item.job){
+      showQueue();
+      if(!manual||!confirm('Conferma mancante. Hai controllato il pannello e vuoi davvero ripetere l’invio?')) return;
+      const replacement=newJob(item.id);
+      await updateLibrary(state=>state.put(replacement,'next'),item);
+      nextPhoto=replacement;
+      showQueue();
+      retryTimer=setTimeout(()=>checkFrame(true),0);
+      return;
+    }
+    if(!paired){
+      if(!confirm('Associare questa cornice a Incho e inviare la foto in coda? Le prossime partiranno quando torni nell’app sul suo Wi-Fi.')){
+        showQueue();
+        return;
+      }
+      await updateLibrary(state=>state.put(status.deviceId,'device'),item);
+    }
+    if(status.wait>0) return later(status.wait);
+    sendingNow=true;
+    lock(true);
+    const sending={...item,phase:'uncertain'};
+    await updateLibrary(state=>state.put(sending,'next'),item);
+    nextPhoto=sending;
+    showQueue();
+    $('queueHint').textContent='Trasferimento in corso…';
+    message('Invio in corso…',false,true);
+    const reply=await sendFrame({...photo,job:item.job},status.deviceId);
+    if(reply.state==='done') return await markDone(sending);
+    if(reply.state==='waiting'){
+      await updateLibrary(state=>state.put(item,'next'),sending);
+      nextPhoto=item;
+      showQueue();
+      later(reply.wait||5);
+      message('');
+    } else {
+      showQueue();
+      message(reply.text,true);
+    }
+  } catch(error){storageFailure(error)}
+  finally {
+    checking=false;
+    if(sendingNow) lock(false);
+  }
+}
+
+$('sample').hidden=true;
+$('keep').hidden=false;
+$('send').onclick=()=>storePhoto(true);
+$('keep').onclick=()=>storePhoto(false);
+$('connect').onclick=()=>checkFrame(true);
+$('editNext').onclick=()=>loadPhoto(visibleRecord);
+$('unqueue').onclick=async()=>{
+  try {
+    await updateLibrary(state=>state.delete('next'),nextPhoto);
+    await showLibrary();
+    message('Foto conservata nella raccolta.');
+  } catch(error){storageFailure(error)}
+};
+$('resume').onclick=$('draft').onclick=()=>resumeDraft().catch(storageFailure);
+$('home').onclick=()=>{
+  if(savedView) finishCrop(true);
+  showLibrary().catch(storageFailure);
+};
+$('steps').innerHTML='<li>Con Internet, aggiungi Incho alla schermata Home e aprila dall’icona. Attendi “Disponibile offline”.</li>'+
+  '<li>Scegli una foto sul telefono, regolala e tocca Metti in coda. Salva tra le foto conserva una copia modificabile.</li>'+
+  '<li>Collega il cavo, scegli il Wi-Fi Incho anche senza Internet e torna qui. Al primo invio tocca Connetti e invia e autorizza la rete locale.</li>'+
+  '<li>Attendi la conferma prima di staccare il cavo. Se il browser blocca il collegamento, usa Salva file e importalo su 192.168.4.1.</li>';
+document.querySelector('#welcome .intro p:not(.eyebrow)').textContent=
+  'Prepara una foto sul telefono. Inviala quando accendi la cornice.';
+connected(false);
+async function onReturn(){
+  if(locked||document.hidden||!$('editor').hidden) return;
+  try {
+    connected(false);
+    await showLibrary();
+    await checkFrame(false);
+  } catch(error){storageFailure(error)}
+}
+document.addEventListener('visibilitychange',onReturn);
+window.addEventListener('online',()=>checkFrame(false));
+onReturn();
+
+async function installOffline(){
+  $('offline').textContent='Preparazione dell’app offline…';
+  try {
+    await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});
+    await navigator.serviceWorker.ready;
+    const installed=matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+    $('offline').textContent=installed?'Disponibile offline':'Disponibile offline · Aggiungi Incho alla schermata Home e aprila dall’icona con Internet.';
+  } catch {
+    $('offline').textContent='Apri Incho con Internet per completare l’installazione offline.';
+  }
+}
+installOffline();</script>
+</body></html>
